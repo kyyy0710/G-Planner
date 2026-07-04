@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gabriel's Personalised Planner</title>
+  <meta name="theme-color" content="#eef6ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Northstar">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Personal Goal and Task Planner</p>
+        <h1>G PLANNER</h1>
+        <h2>COMMITMENT, HARDWORK, PATIENCE</h2>
+        <p class="hero-text">
+          Plan what matters, estimate how long it will take, repeat routines that matter, and review your wins each
+          week.
+        </p>
+      </div>
+      <div class="hero-summary">
+        <div class="summary-card">
+          <span class="summary-label">Today</span>
+          <strong id="today-date">-</strong>
+          <p id="today-message">Loading your plan...</p>
+        </div>
+        <button id="notify-button" class="ghost-button" type="button">Enable phone notifications</button>
+        <button id="test-notify-button" class="ghost-button" type="button">Send test alert</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel composer-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Task Studio</p>
+            <h2 id="form-title">Add a new task</h2>
+          </div>
+          <button id="cancel-edit" class="text-button hidden" type="button">Cancel edit</button>
+        </div>
+
+        <form id="task-form" class="task-form">
+          <input type="hidden" id="task-id">
+
+          <label>
+            Task title
+            <input id="task-title" name="title" type="text" placeholder="Finish biology revision notes" required>
+          </label>
+
+          <label>
+            Category
+            <input id="task-category" name="category" type="text" list="category-options" placeholder="Academic"
+              required>
+            <datalist id="category-options"></datalist>
+            <span class="field-hint">Choose a preset or type your own custom category</span>
+          </label>
+
+          <div class="two-column">
+            <label>
+              Priority
+              <select id="task-priority" name="priority">
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+
+            <label>
+              Estimated duration
+              <div class="duration-control">
+                <button id="duration-decrease" class="step-button" type="button">-5</button>
+                <input id="task-duration" name="duration" type="number" min="1" step="1" list="duration-options"
+                  value="60" required>
+                <button id="duration-increase" class="step-button" type="button">+5</button>
+              </div>
+              <datalist id="duration-options"></datalist>
+              <span class="field-hint">Type your own number or use the 5-minute step controls</span>
+            </label>
+          </div>
+
+          <div class="two-column">
+            <label>
+              Due date
+              <input id="task-due-date" name="dueDate" type="date">
+            </label>
+
+            <label>
+              Planned start
+              <input id="task-planned-start" name="plannedStart" type="datetime-local">
+            </label>
+          </div>
+
+          <div class="two-column">
+            <label>
+              Reminder
+              <input id="task-reminder" name="reminder" type="datetime-local">
+            </label>
+
+            <label>
+              Status
+              <select id="task-status" name="status">
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="two-column">
+            <label>
+              Repeat
+              <select id="task-recurrence" name="recurrence">
+                <option value="none">Does not repeat</option>
+                <option value="weekly">Repeat next week</option>
+                <option value="weekly_timed">Repeat next week at the same timing</option>
+              </select>
+            </label>
+
+            <label>
+              Repeat help
+              <div class="info-card">
+                Mark a recurring task done and the next week’s copy will be created automatically.
+              </div>
+            </label>
+          </div>
+
+          <label>
+            Notes
+            <textarea id="task-notes" name="notes" rows="3" placeholder="Add context, links, or checkpoints"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Save task</button>
+            <button class="ghost-button" type="reset">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel metrics-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Momentum</p>
+            <h2>Your current balance</h2>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="metrics-grid"></div>
+
+        <div class="suggestion-card">
+          <p class="panel-kicker">Suggested next step</p>
+          <h3 id="next-task-title">No active tasks yet</h3>
+          <p id="next-task-message">Add your first task and I will help you choose what to tackle next.</p>
+        </div>
+
+        <div class="focus-card">
+          <p class="panel-kicker">Category Balance</p>
+          <div id="category-breakdown" class="category-breakdown"></div>
+        </div>
+      </section>
+
+      <section class="panel task-panel">
+        <div class="panel-heading panel-heading-spread">
+          <div>
+            <p class="panel-kicker">Task Board</p>
+            <h2>Tasks and reminders</h2>
+          </div>
+
+          <div class="toolbar">
+            <input id="search-input" type="search" placeholder="Search tasks">
+            <div class="segmented-control" id="status-filter">
+              <button class="segment is-active" data-filter="all" type="button">All</button>
+              <button class="segment" data-filter="active" type="button">Active</button>
+              <button class="segment" data-filter="completed" type="button">Completed</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="task-list" class="task-list"></div>
+      </section>
+
+      <section class="panel calendar-panel">
+        <div class="panel-heading panel-heading-spread">
+          <div>
+            <p class="panel-kicker">Achievement Calendar</p>
+            <h2>See what you completed over time</h2>
+          </div>
+
+          <div class="calendar-controls">
+            <button id="previous-month" class="ghost-button" type="button">Previous</button>
+            <strong id="calendar-label">-</strong>
+            <button id="next-month" class="ghost-button" type="button">Next</button>
+          </div>
+        </div>
+
+        <div class="calendar-weekdays">
+          <span>Sun</span>
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </section>
+
+      <section class="panel insights-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Time Insights</p>
+            <h2>How your schedule is shaping up</h2>
+          </div>
+        </div>
+
+        <div id="insight-list" class="insight-list"></div>
+      </section>
+
+      <section class="panel weekly-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Weekly Review</p>
+            <h2>Keep track of what you finished this week</h2>
+          </div>
+        </div>
+
+        <div id="weekly-stats" class="metrics-grid"></div>
+        <div id="weekly-list" class="weekly-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="task-card-template">
+    <article class="task-card">
+      <div class="task-card-top">
+        <div>
+          <div class="task-meta-row">
+            <span class="category-pill"></span>
+            <span class="priority-pill"></span>
+            <span class="status-pill"></span>
+          </div>
+          <h3 class="task-title"></h3>
+        </div>
+        <div class="task-actions">
+          <button class="text-button edit-button" type="button">Edit</button>
+          <button class="text-button repeat-button hidden" type="button">Remove repeat</button>
+          <button class="text-button complete-button" type="button"></button>
+          <button class="text-button danger-button delete-button" type="button">Delete</button>
+        </div>
+      </div>
+      <p class="task-notes"></p>
+      <div class="task-stats"></div>
+    </article>
+  </template>
+
+  <div id="calendar-modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="calendar-modal-title">
+      <div class="modal-top">
+        <h3 id="calendar-modal-title">Task details</h3>
+        <button id="calendar-modal-close" class="ghost-button" type="button">Close</button>
+      </div>
+      <div id="calendar-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="in-app-notifications" class="notification-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => { });
+      });
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+
+</html>
